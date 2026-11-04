@@ -3,6 +3,9 @@
 ##
 ## Get latest from `dotnet new gitignore`
 
+global-bundle.pem
+Migrations/
+
 # dotenv files
 .env
 
