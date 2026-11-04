@@ -1,40 +1,49 @@
--- Limpar dados existentes (para poder rodar o seed repetidamente)
-TRUNCATE roles, users, products, sales, sales_items RESTART IDENTITY CASCADE;
-
--- Funções
-INSERT INTO roles (name) VALUES
-('ADMIN'),
-('GERENTE'),
-('CAIXA');
+INSERT INTO roles (id, name, store_id, permissions)
+VALUES (1, 'Admin', NULL, '');
 
 -- Users
-INSERT INTO users (username, email, password, role_id) VALUES
-('admin', 'admin@empresa.com', '$2a$12$eImiTXuWVxfM37uY4JANjOL.8/10m.SgUf8N0a.', 1),
-('marcos_gerente', 'marcos@empresa.com', '$2a$12$eImiTXuWVxfM37uY4JANjOL.8/10m.SgUf8N0a.', 2),
-('ana_caixa', 'ana@empresa.com', '$2a$12$eImiTXuWVxfM37uY4JANjOL.8/10m.SgUf8N0a.', 3);
+INSERT INTO users (id, name, email, password_hash) VALUES
+(1, 'Alice Souza', 'alice@exemplo.com', 'senhasegura1'),
+(2, 'Ze Lima', 'ze@loja.com', 'senhasegura2'),
+(3, 'Carol Santos', 'carol@exemplo.com', 'senhasegura3'),
+(4, 'David Silva', 'david@exemplo.com', 'senhasegura4');
 
--- Produtos
-INSERT INTO products (name, description, price, quantity) VALUES
-('Arroz Tipo 1 5kg', 'Arroz branco agulhinha pacote 5kg', 28.90, 150),
-('Feijão Carioca 1kg', 'Feijão carioca tipo 1 pacote 1kg', 8.50, 200),
-('Leite Integral 1L', 'Leite UHT integral caixinha 1 litro', 5.49, 300),
-('Café Torrado e Moído 500g', 'Café tradicional vácuo 500g', 18.90, 80),
-('Detergente Líquido 500ml', 'Detergente neutro para louças', 2.79, 120),
-('Óleo de Soja 900ml', 'Óleo de soja refinado', 6.89, 90),
-('Sabão em Pó 1kg', 'Sabão em pó multiação lavagem profunda', 14.90, 60);
+-- store
+INSERT INTO stores (id, name) VALUES
+(1, 'Loja do ze');
 
--- Vendas
-INSERT INTO sales (user_id, total_price, payment_method, status) VALUES
-(3, 56.78, 'PIX', 'CONCLUIDA'),
-(3, 27.40, 'CARTAO_DEBITO', 'CONCLUIDA'),
-(3, 16.27, 'DINHEIRO', 'PENDENTE');
+-- Roles
+INSERT INTO roles (id, name, store_id, permissions) VALUES
+(2, 'Gerente', 1, 'products.manage,sales.create,sales.view_all,sales.cancel_paid,members.view'),
+(3, 'Caixa', 1, 'sales.create');
 
--- Itens das Vendas
-INSERT INTO sales_items (sale_id, product_id, quantity, product_price) VALUES
-(1, 1, 1, 28.90),
-(1, 2, 2, 8.50),
-(1, 3, 2, 5.49),
-(2, 4, 1, 18.90),
-(2, 2, 1, 8.50),
-(3, 6, 2, 6.89),
-(3, 5, 1, 2.49);
+-- Store members
+INSERT INTO store_members (user_id, store_id, role_id) VALUES
+(1, 1, 1),
+(2, 1, 2),
+(3, 1, 3);
+
+-- Invites
+INSERT INTO store_invites (store_id, email, role_id, invited_by_id, status, expires_at) VALUES
+(1, 'carol@exemplo.com', 3, 1, 'Accepted', NOW() + INTERVAL '7 days'),
+(1, 'david@exemplo.com', 3, 1, 'Pending', NOW() + INTERVAL '7 days');
+
+-- Products
+INSERT INTO products (id, name, description, price, stock_quantity, store_id) VALUES
+(1, 'Cafe 250g', 'Cafe pilao', 18.90, 48, 1),
+(2, 'Agua com gas 500ml', 'Garrafa de agua com gas indaia', 3.50, 120, 1),
+(3, 'Pao de milho', 'Pao de milho artesanal', 7.25, 29, 1),
+(4, 'Leite 1L', 'Saco de leite', 5.80, 57, 1);
+
+-- Sales
+INSERT INTO sales (id, total_price, payment_method, status, user_id, store_id) VALUES
+(1, 45.05, 'Pix', 'Paid', 3, 1),
+(2, 17.40, 'Cash', 'Paid', 3, 1),
+(3, 14.00, 'CreditCard', 'Pending', 2, 1);
+
+-- Sales items
+INSERT INTO sale_items (quantity, product_price, sale_id, product_id) VALUES
+(2, 18.90, 1, 1),
+(1, 7.25, 1, 3),
+(3, 5.80, 2, 4),
+(4, 3.50, 3, 2);
