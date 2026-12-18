@@ -27,7 +27,6 @@ public static class Permissions
 
     public static bool IsValid(string permission) => Descriptions.ContainsKey(permission);
 
-    /// <summary>Adds the permissions that are implied by others (manage includes view).</summary>
     public static HashSet<string> Expand(IEnumerable<string> held)
     {
         var set = new HashSet<string>(held);
@@ -36,7 +35,6 @@ public static class Permissions
         return set;
     }
 
-    /// <summary>The effective permissions of a role (everything for the system Admin role).</summary>
     public static List<string> For(Role role) =>
         role.IsSystem ? [.. All] : [.. Expand(role.Permissions).OrderBy(p => p)];
 }

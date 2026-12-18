@@ -27,7 +27,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
     app.UseSwaggerUI(options =>
     {
-        options.SwaggerEndpoint("/openapi/v1.json", "giro v1");
+        options.SwaggerEndpoint("/openapi/v1.json", "giro");
         options.RoutePrefix = "swagger";
     });
 }

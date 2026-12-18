@@ -4,6 +4,7 @@ using giro.Data;
 using giro.Sales.Dto;
 using giro.Sales.Models;
 using Microsoft.EntityFrameworkCore;
+using giro.Sales.Services.Interfaces;
 
 namespace giro.Sales.Services;
 
@@ -12,6 +13,7 @@ public class SaleService(AppDbContext db) : ISaleService
     private static readonly Expression<Func<Sale, SaleDto>> ToDto = s => new SaleDto(
         s.Id,
         s.TotalPrice,
+        s.Adjustment,
         s.PaymentMethod,
         s.Status,
         s.CreatedAt,
@@ -68,7 +70,67 @@ public class SaleService(AppDbContext db) : ISaleService
 
     public async Task<SaleResult> CreateAsync(int storeId, int userId, CreateSaleDto dto)
     {
-        // Merge repeated products into a single line.
+        var (items, error) = await BuildItemsAsync(storeId, dto, []);
+        if (error is not null)
+            return error;
+
+        var sale = new Sale
+        {
+            StoreId = storeId,
+            UserId = userId,
+            PaymentMethod = dto.PaymentMethod,
+            Status = SaleStatus.Pending,
+            SaleItems = items,
+        };
+
+        if (ApplyTotals(sale, dto.Adjustment) is { } invalid)
+            return invalid;
+
+        db.Sales.Add(sale);
+        await db.SaveChangesAsync();
+
+        return new(SaleError.None, await GetAsync(storeId, sale.Id, onlyUserId: null));
+    }
+
+    public async Task<SaleResult> UpdateAsync(int storeId, int saleId, int? onlyUserId, CreateSaleDto dto)
+    {
+        await using var tx = await db.Database.BeginTransactionAsync();
+        var query = db.Sales.Where(s =>
+            s.Id == saleId && s.StoreId == storeId && (onlyUserId == null || s.UserId == onlyUserId));
+
+        var now = DateTime.UtcNow;
+        var locked = await query
+            .Where(s => s.Status == SaleStatus.Pending)
+            .ExecuteUpdateAsync(s => s.SetProperty(x => x.UpdatedAt, now));
+
+        if (locked == 0)
+            return await query.AnyAsync()
+                ? new(SaleError.InvalidTransition, Detail: "Only pending sales can be edited.")
+                : new(SaleError.SaleNotFound);
+
+        var sale = await query.Include(s => s.SaleItems).SingleAsync();
+
+        var oldPrices = sale.SaleItems.ToDictionary(i => i.ProductId, i => i.ProductPrice);
+        var (items, error) = await BuildItemsAsync(storeId, dto, oldPrices);
+        if (error is not null)
+            return error;
+
+        sale.PaymentMethod = dto.PaymentMethod;
+        sale.SaleItems.Clear();
+        sale.SaleItems.AddRange(items);
+
+        if (ApplyTotals(sale, dto.Adjustment) is { } invalid)
+            return invalid;
+
+        await db.SaveChangesAsync();
+        await tx.CommitAsync();
+
+        return new(SaleError.None, await GetAsync(storeId, saleId, onlyUserId: null));
+    }
+
+    private async Task<(List<SaleItem> Items, SaleResult? Error)> BuildItemsAsync(
+        int storeId, CreateSaleDto dto, Dictionary<int, decimal> keptPrices)
+    {
         var lines = dto.Items
             .GroupBy(i => i.ProductId)
             .Select(g => new { ProductId = g.Key, Quantity = g.Sum(i => i.Quantity) })
@@ -81,32 +143,26 @@ public class SaleService(AppDbContext db) : ISaleService
 
         var missing = ids.Where(id => !products.ContainsKey(id)).ToList();
         if (missing.Count > 0)
-            return new(SaleError.ProductNotFound, Detail: $"Products not found in this store: {string.Join(", ", missing)}.");
+            return ([], new(SaleError.ProductNotFound, Detail: $"Products not found in this store: {string.Join(", ", missing)}."));
 
-        var sale = new Sale
+        var items = lines.Select(l => new SaleItem
         {
-            StoreId = storeId,
-            UserId = userId,
-            PaymentMethod = dto.PaymentMethod,
-            Status = SaleStatus.Pending,
-        };
+            ProductId = l.ProductId,
+            Quantity = l.Quantity,
+            ProductPrice = keptPrices.TryGetValue(l.ProductId, out var price) ? price : products[l.ProductId].Price,
+        }).ToList();
 
-        foreach (var line in lines)
-        {
-            sale.SaleItems.Add(new SaleItem
-            {
-                ProductId = line.ProductId,
-                Quantity = line.Quantity,
-                ProductPrice = products[line.ProductId].Price,
-            });
-        }
+        return (items, null);
+    }
 
-        sale.TotalPrice = sale.SaleItems.Sum(i => i.ProductPrice * i.Quantity);
+    private static SaleResult? ApplyTotals(Sale sale, decimal adjustment)
+    {
+        sale.Adjustment = Math.Round(adjustment, 2);
+        sale.TotalPrice = sale.SaleItems.Sum(i => i.ProductPrice * i.Quantity) + sale.Adjustment;
 
-        db.Sales.Add(sale);
-        await db.SaveChangesAsync();
-
-        return new(SaleError.None, await GetAsync(storeId, sale.Id, onlyUserId: null));
+        return sale.TotalPrice < 0
+            ? new(SaleError.InvalidAdjustment, Detail: "The discount can't be larger than the sale.")
+            : null;
     }
 
     public async Task<SaleResult> UpdateStatusAsync(
@@ -137,8 +193,6 @@ public class SaleService(AppDbContext db) : ISaleService
         return new(SaleError.None, await GetAsync(storeId, saleId, onlyUserId: null));
     }
 
-    // Each transition flips the status with a conditional UPDATE (so two concurrent requests
-    // can't both succeed) and adjusts stock in the same transaction.
 
     private async Task<SaleResult> PayAsync(Sale sale)
     {
@@ -154,7 +208,9 @@ public class SaleService(AppDbContext db) : ISaleService
         if (changed == 0)
             return new(SaleError.InvalidTransition, Detail: "The sale is no longer pending.");
 
-        foreach (var item in sale.SaleItems)
+        var items = await db.SaleItems.AsNoTracking().Where(i => i.SaleId == sale.Id).ToListAsync();
+
+        foreach (var item in items)
         {
             var productId = item.ProductId;
             var quantity = item.Quantity;

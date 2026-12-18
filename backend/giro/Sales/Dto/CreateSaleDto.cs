@@ -7,6 +7,9 @@ public record CreateSaleDto
 {
     public required PaymentMethod PaymentMethod { get; set; }
 
+    [Range(-1_000_000_000.0, 1_000_000_000.0)]
+    public decimal Adjustment { get; set; }
+
     [Required, MinLength(1), MaxLength(200)]
     public required List<SaleItemInputDto> Items { get; set; }
 }

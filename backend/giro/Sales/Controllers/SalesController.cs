@@ -1,6 +1,6 @@
 using giro.Common;
 using giro.Sales.Dto;
-using giro.Sales.Services;
+using giro.Sales.Services.Interfaces;
 using giro.Stores.Authorization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -38,6 +38,15 @@ public class SalesController(ISaleService sales, IAuthorizationService authoriza
         return CreatedAtAction(nameof(Get), new { storeId, id = result.Sale!.Id }, result.Sale);
     }
 
+    [HttpPut("{id:int}")]
+    [Authorize(Policy = Permissions.SalesCreate)]
+    public async Task<ActionResult<SaleDto>> Update(int storeId, int id, CreateSaleDto dto)
+    {
+        int? onlyUserId = await HasAsync(Permissions.SalesViewAll) ? null : User.GetUserId();
+        var result = await sales.UpdateAsync(storeId, id, onlyUserId, dto);
+        return result.Succeeded ? Ok(result.Sale) : Fail(result);
+    }
+
     [HttpPatch("{id:int}/status")]
     [Authorize(Policy = Permissions.SalesCreate)]
     public async Task<ActionResult<SaleDto>> UpdateStatus(int storeId, int id, UpdateSaleStatusDto dto)
@@ -55,6 +64,7 @@ public class SalesController(ISaleService sales, IAuthorizationService authoriza
     private ActionResult Fail(SaleResult result) => result.Error switch
     {
         SaleError.ProductNotFound => BadRequest(new { message = result.Detail }),
+        SaleError.InvalidAdjustment => BadRequest(new { message = result.Detail }),
         SaleError.SaleNotFound => NotFound(),
         SaleError.InvalidTransition => Conflict(new { message = result.Detail }),
         SaleError.InsufficientStock => Conflict(new { message = result.Detail }),

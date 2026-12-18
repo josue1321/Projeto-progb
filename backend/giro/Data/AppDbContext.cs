@@ -29,6 +29,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         modelBuilder.Entity<Store>(e =>
         {
             e.Property(s => s.Name).HasMaxLength(200);
+            e.Property(s => s.LowStockThreshold).HasDefaultValue(5);
         });
 
         modelBuilder.Entity<Role>(e =>
@@ -95,6 +96,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
         modelBuilder.Entity<Sale>(e =>
         {
             e.Property(s => s.TotalPrice).HasPrecision(18, 2);
+            e.Property(s => s.Adjustment).HasPrecision(18, 2);
             e.Property(s => s.PaymentMethod).HasConversion<string>();
             e.Property(s => s.Status).HasConversion<string>();
             e.HasIndex(s => new { s.StoreId, s.CreatedAt });

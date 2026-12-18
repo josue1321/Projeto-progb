@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using giro.Sales.Services;
+using giro.Sales.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
 namespace giro.Sales;

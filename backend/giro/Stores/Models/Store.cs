@@ -6,6 +6,7 @@ public class Store
 {
     public int Id { get; set; }
     public required string Name { get; set; }
+    public int LowStockThreshold { get; set; } = 5;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public List<StoreMember> Members { get; set; } = [];

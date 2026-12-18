@@ -29,4 +29,14 @@ public class StoresController(IStoreService stores) : ControllerBase
         var store = await stores.GetAsync(storeId);
         return store is null ? NotFound() : store;
     }
+
+    [HttpPut("{storeId:int}/settings")]
+    [Authorize(Policy = Policies.StoreAdmin)]
+    public async Task<IActionResult> UpdateSettings(int storeId, UpdateStoreSettingsDto dto) =>
+        await stores.UpdateSettingsAsync(storeId, dto) ? NoContent() : NotFound();
+
+    [HttpDelete("{storeId:int}")]
+    [Authorize(Policy = Policies.StoreAdmin)]
+    public async Task<IActionResult> Delete(int storeId) =>
+        await stores.DeleteAsync(storeId) ? NoContent() : NotFound();
 }

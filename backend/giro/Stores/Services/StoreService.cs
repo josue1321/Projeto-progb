@@ -38,6 +38,28 @@ public class StoreService(AppDbContext db) : IStoreService
     public Task<StoreDto?> GetAsync(int storeId) =>
         db.Stores
             .Where(s => s.Id == storeId)
-            .Select(s => new StoreDto(s.Id, s.Name, s.CreatedAt, s.Members.Count))
+            .Select(s => new StoreDto(s.Id, s.Name, s.CreatedAt, s.Members.Count, s.LowStockThreshold))
             .SingleOrDefaultAsync();
+
+    public async Task<bool> UpdateSettingsAsync(int storeId, UpdateStoreSettingsDto dto) =>
+        await db.Stores.Where(s => s.Id == storeId)
+            .ExecuteUpdateAsync(s => s.SetProperty(x => x.LowStockThreshold, dto.LowStockThreshold)) > 0;
+
+    public async Task<bool> DeleteAsync(int storeId)
+    {
+        if (!await db.Stores.AnyAsync(s => s.Id == storeId))
+            return false;
+
+        await using var tx = await db.Database.BeginTransactionAsync();
+
+        await db.Sales.Where(s => s.StoreId == storeId).ExecuteDeleteAsync();
+        await db.StoreInvites.Where(i => i.StoreId == storeId).ExecuteDeleteAsync();
+        await db.StoreMembers.Where(m => m.StoreId == storeId).ExecuteDeleteAsync();
+        await db.Roles.Where(r => r.StoreId == storeId).ExecuteDeleteAsync();
+        await db.Products.Where(p => p.StoreId == storeId).ExecuteDeleteAsync();
+        await db.Stores.Where(s => s.Id == storeId).ExecuteDeleteAsync();
+
+        await tx.CommitAsync();
+        return true;
+    }
 }

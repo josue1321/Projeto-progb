@@ -7,6 +7,7 @@ public record SaleItemDto(int ProductId, string ProductName, int Quantity, decim
 public record SaleDto(
     int Id,
     decimal TotalPrice,
+    decimal Adjustment,
     PaymentMethod PaymentMethod,
     SaleStatus Status,
     DateTime CreatedAt,

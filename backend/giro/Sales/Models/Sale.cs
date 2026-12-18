@@ -10,6 +10,7 @@ public class Sale
 {
     public int Id { get; set; }
     public decimal TotalPrice { get; set; }
+    public decimal Adjustment { get; set; }
     public PaymentMethod PaymentMethod { get; set; }
     public SaleStatus Status { get; set; } = SaleStatus.Pending;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

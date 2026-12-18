@@ -15,7 +15,6 @@ public class InviteService(AppDbContext db) : IInviteService
     private static readonly Expression<Func<StoreInvite, InviteDto>> ToInviteDto = i => new InviteDto(
         i.Id, i.Email, i.RoleId, i.Role.Name, i.InvitedBy.Name, i.CreatedAt, i.ExpiresAt, i.Status);
 
-    // ---------------- store side ----------------
 
     public async Task<InviteResult> CreateAsync(int storeId, int callerId, CreateInviteDto dto, bool callerIsAdmin)
     {
@@ -43,7 +42,7 @@ public class InviteService(AppDbContext db) : IInviteService
                     Detail: "There is already a pending invite for that email. Revoke it first to send a new one.");
 
             existing.Status = InviteStatus.Expired;
-            await db.SaveChangesAsync(); // free the "one pending invite per email" slot before inserting
+            await db.SaveChangesAsync();
         }
 
         var invite = new StoreInvite
@@ -86,7 +85,6 @@ public class InviteService(AppDbContext db) : IInviteService
             : new(InviteError.None);
     }
 
-    // ---------------- invitee side ----------------
 
     public async Task<List<MyInviteDto>> ListMineAsync(int userId)
     {
@@ -122,7 +120,6 @@ public class InviteService(AppDbContext db) : IInviteService
 
         await using var tx = await db.Database.BeginTransactionAsync();
 
-        // Conditional update so two concurrent accepts can't both succeed.
         var changed = await db.StoreInvites
             .Where(i => i.Id == inviteId && i.Status == InviteStatus.Pending && i.ExpiresAt > now)
             .ExecuteUpdateAsync(s => s

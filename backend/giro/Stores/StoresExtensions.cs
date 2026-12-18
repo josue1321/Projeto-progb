@@ -27,7 +27,6 @@ public static class StoresExtensions
             Add(Policies.ProductsRead, new StoreAccessRequirement(false, Permissions.ProductsView, Permissions.SalesCreate));
             Add(Policies.SalesRead, new StoreAccessRequirement(false, Permissions.SalesCreate, Permissions.SalesViewAll));
 
-            // One policy per permission, named after the permission itself.
             foreach (var permission in Permissions.All)
                 Add(permission, new StoreAccessRequirement(false, permission));
         });
