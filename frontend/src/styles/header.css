@@ -1,0 +1,73 @@
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  padding: 0 24px;
+  background: rgba(255, 254, 250, .86);
+  border-bottom: 1px solid rgba(201, 205, 195, .8);
+  backdrop-filter: blur(18px);
+}
+
+.header-inner {
+  width: min(1180px, 100%);
+  min-height: 70px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+
+main:not(.auth-shell) {
+  width: min(1180px, 100%);
+  margin: 0 auto;
+  padding: 44px 24px 72px;
+}
+
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-items: end;
+  gap: 3px;
+  padding: 8px;
+  color: white;
+  background: var(--brand);
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12);
+}
+.brand-mark span { display: block; border-radius: 2px 2px 1px 1px; background: currentColor; }
+.brand-mark span:nth-child(1) { height: 45%; opacity: .7; }
+.brand-mark span:nth-child(2) { height: 100%; }
+.brand-mark span:nth-child(3) { height: 72%; opacity: .85; }
+
+.brand-button {
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.brand-button:hover { color: var(--brand); background: transparent; transform: none; box-shadow: none; }
+.brand-button > span:nth-child(2) { font: 800 21px "Manrope", sans-serif; letter-spacing: -.05em; }
+.brand-button i { width: 1px; height: 22px; margin: 0 3px; background: var(--line-strong); }
+.brand-button small { max-width: 220px; overflow: hidden; color: var(--muted); font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+
+.user-menu { display: flex; align-items: center; gap: 10px; }
+.avatar {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  color: var(--brand-dark);
+  background: var(--brand-soft);
+  border: 1px solid #c6e2d8;
+  border-radius: 50%;
+  font-weight: 700;
+}
+.user-name { max-width: 150px; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }

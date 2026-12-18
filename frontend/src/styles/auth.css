@@ -1,0 +1,22 @@
+.auth-shell {
+  min-height: 100vh;
+  padding: 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 460px);
+  place-content: center;
+  background: #ebe9e0;
+}
+.auth {
+  padding: clamp(28px, 5vw, 48px);
+  display: grid;
+  gap: 22px;
+  background: var(--surface);
+  border: 0;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(28, 44, 39, .1);
+}
+.auth h1 { margin: 5px 0 8px; }
+.auth-fields { display: grid; gap: 12px; }
+.auth-fields input { min-height: 50px; padding: 12px 14px; }
+.auth-submit { min-height: 50px; }
+.auth-brand { display: flex; align-items: center; gap: 10px; font: 800 20px "Manrope", sans-serif; }

@@ -1,0 +1,362 @@
+.cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+.cols h2 {
+    margin-bottom: 12px;
+}
+.store {
+    position: relative;
+    margin: 10px 0;
+    padding: 17px;
+    overflow: hidden;
+    background: #fbfcf8;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    cursor: pointer;
+    transition:
+        border-color 0.18s ease,
+        box-shadow 0.18s ease,
+        transform 0.18s ease;
+}
+.store::after {
+    content: "→";
+    position: absolute;
+    right: 17px;
+    bottom: 15px;
+    color: var(--brand);
+    font-size: 18px;
+    opacity: 0;
+    transform: translateX(-5px);
+    transition:
+        opacity 0.18s ease,
+        transform 0.18s ease;
+}
+.store:hover {
+    border-color: #acd2c5;
+    box-shadow: 0 10px 28px rgba(22, 60, 50, 0.08);
+    transform: translateY(-2px);
+}
+.store:hover::after {
+    opacity: 1;
+    transform: none;
+}
+.details {
+    display: flex;
+    gap: 22px;
+    flex-wrap: wrap;
+    margin-top: 11px;
+    color: var(--muted);
+    font-size: 13px;
+}
+.details b {
+    color: var(--ink);
+    font-weight: 600;
+}
+.invite {
+    display: grid;
+    gap: 5px;
+    padding: 14px 0;
+    border-top: 1px solid #ecece6;
+}
+
+.create {
+    width: min(760px, 100%);
+    margin: 0 auto;
+    display: grid;
+    gap: 16px;
+    padding: 28px;
+}
+.create label,
+.field {
+    display: grid;
+    gap: 6px;
+    font-weight: 600;
+}
+.create input,
+.field input,
+.field textarea {
+    font-weight: 400;
+}
+.create h3 {
+    margin-top: 6px;
+}
+.draft {
+    padding: 16px;
+    display: grid;
+    gap: 12px;
+    background: #fafbf7;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+.perms {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 8px;
+}
+.create label.check {
+    padding: 9px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    background: #fff;
+    border: 1px solid #e7e8e1;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 400;
+}
+.check input {
+    min-height: auto;
+    accent-color: var(--brand);
+}
+.create .row > input {
+    min-width: 0;
+}
+.sells {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 9px;
+    font-size: 13px;
+}
+.chip {
+    color: var(--brand-dark);
+    background: var(--brand-soft);
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 14px;
+}
+.stat {
+    position: relative;
+    min-height: 118px;
+    padding: 18px;
+    display: grid;
+    align-content: space-between;
+    gap: 4px;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+}
+.stat::after {
+    content: "";
+    position: absolute;
+    right: -18px;
+    bottom: -24px;
+    width: 80px;
+    height: 80px;
+    background: var(--brand-soft);
+    border-radius: 50%;
+    opacity: 0.65;
+}
+.stat b {
+    position: relative;
+    z-index: 1;
+    font:
+        700 26px "Manrope",
+        sans-serif;
+    letter-spacing: -0.04em;
+}
+.charts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 18px;
+    align-items: start;
+}
+.daybars {
+    width: 100%;
+    height: auto;
+    color: var(--brand);
+}
+.hbar {
+    display: grid;
+    grid-template-columns: 110px 1fr auto;
+    gap: 10px;
+    align-items: center;
+    margin: 12px 0;
+    font-size: 13px;
+}
+.hbar span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.track {
+    height: 8px;
+    overflow: hidden;
+    background: var(--brand-soft);
+    border-radius: 99px;
+}
+.track > div {
+    height: 100%;
+    background: linear-gradient(90deg, var(--brand), #30a084);
+    border-radius: 99px;
+}
+
+.pw {
+    position: relative;
+    display: flex;
+}
+.pw input {
+    width: 100%;
+    min-width: 0;
+    padding-right: 44px;
+}
+.pw button {
+    position: absolute;
+    top: 50%;
+    right: 3px;
+    width: 38px;
+    min-height: 36px;
+    padding: 0;
+    color: var(--muted);
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    transform: translateY(-50%);
+}
+.pw button:hover {
+    color: var(--ink);
+    background: transparent;
+    box-shadow: none;
+    transform: translateY(-50%);
+}
+
+.danger-zone {
+    background: #fffaf8;
+    border-color: #e6b8b3;
+}
+.overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(16, 31, 27, 0.56);
+    backdrop-filter: blur(5px);
+}
+.modal {
+    width: min(620px, 100%);
+    max-height: 90vh;
+    padding: 24px;
+    overflow: auto;
+    display: grid;
+    gap: 16px;
+    background: var(--surface);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 18px;
+    box-shadow: var(--shadow-lg);
+}
+
+/* Role create/edit modal */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+.modal-wide {
+    width: min(680px, 100%);
+}
+.role-form {
+    display: grid;
+    gap: 18px;
+}
+.role-form .field small {
+    font-weight: 400;
+}
+.perm-section {
+    display: grid;
+    gap: 12px;
+}
+.perm-section h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.perm-group {
+    margin: 0;
+    padding: 0;
+    min-width: 0;
+    overflow: hidden;
+    background: #fafbf7;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+}
+.perm-group-head {
+    padding: 9px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 13px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    background: #f2f4ee;
+}
+.perm {
+    padding: 11px 14px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: var(--surface);
+    border-top: 1px solid #ecece6;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+.perm:hover {
+    background: #f7faf7;
+}
+.perm:has(input:checked) {
+    background: var(--brand-soft);
+}
+.perm input {
+    width: 18px;
+    height: 18px;
+    min-height: auto;
+    margin: 2px 0 0;
+    padding: 0;
+    flex: none;
+    accent-color: var(--brand);
+    cursor: pointer;
+}
+.perm span {
+    display: grid;
+    gap: 1px;
+    font-size: 14px;
+}
+.perm span .muted {
+    font-size: 13px;
+}
+.perm-note {
+    padding: 10px 12px;
+    color: #805211;
+    background: #fbf1dc;
+    border-radius: 9px;
+    font-size: 13px;
+}
+.modal-actions {
+    position: sticky;
+    bottom: -24px;
+    margin: 0 -24px -24px;
+    padding: 14px 24px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+}

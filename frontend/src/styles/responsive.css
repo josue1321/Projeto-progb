@@ -1,0 +1,34 @@
+@media (max-width: 880px) {
+  .cols { grid-template-columns: 1fr; }
+  .page-intro { align-items: center; }
+}
+
+@media (max-width: 640px) {
+  .app-header { padding: 0 16px; }
+  .header-inner { min-height: 62px; }
+  main:not(.auth-shell) { padding: 30px 16px 56px; }
+  .user-name, .brand-button small, .brand-button i { display: none; }
+  .user-menu { gap: 7px; }
+  .user-menu .ghost { padding: 8px 10px; }
+  .page-intro { align-items: flex-start; flex-direction: column; }
+  .page-intro > button { width: 100%; }
+  .card, .create { padding: 18px; border-radius: 14px; }
+  .tabs { top: 63px; margin-top: -5px; }
+  .row { align-items: stretch; }
+  .row > input, .row > select { flex: 1 1 100%; }
+  .details { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+  .charts { grid-template-columns: 1fr; }
+  .hbar { grid-template-columns: 90px 1fr auto; }
+  .auth-shell { padding: 16px; }
+  .auth { padding: 26px 22px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+
+@media (max-width: 640px) {
+  .modal { padding: 18px; }
+  .modal-actions { bottom: -18px; margin: 0 -18px -18px; padding: 12px 18px; }
+  .modal-actions button { flex: 1; }
+}
