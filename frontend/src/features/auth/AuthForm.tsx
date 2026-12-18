@@ -41,9 +41,7 @@ export default function AuthForm({
           <p className="eyebrow">
             {mode === "login" ? "Bem-vindo de volta" : "Comece agora"}
           </p>
-          <h1>
-            {mode === "login" ? "Entrar no Giro" : "Criar sua conta"}
-          </h1>
+          <h1>{mode === "login" ? "Entrar no Giro" : "Criar sua conta"}</h1>
           <p className="muted">
             {mode === "login"
               ? "Informe seus dados para continuar no seu espaço de trabalho."
